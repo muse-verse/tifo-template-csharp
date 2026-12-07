@@ -1,0 +1,8 @@
+<!-- SPDX-License-Identifier: MIT-0 -->
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <AssemblyName>Service</AssemblyName>
+    <RootNamespace>Service</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+</Project>

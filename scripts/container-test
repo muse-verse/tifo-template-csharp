@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MIT-0
+set -euo pipefail
+image=${1:?Pass a local image}
+[[ $(docker image inspect --format '{{.Config.User}}' "$image") == '10001:10001' ]]
+id=$(docker run -d --read-only -e PORT=9090 -p 127.0.0.1::9090 "$image")
+trap 'docker logs "$id"; docker rm -f "$id" >/dev/null' EXIT
+address=$(docker port "$id" 9090/tcp)
+for attempt in {1..60}; do
+  if curl --silent --fail --max-time 1 "http://$address/readyz" >/dev/null; then break; fi
+  sleep 1
+done
+cmp <(printf 'ok\n') <(curl --silent --show-error --fail --max-time 3 "http://$address/healthz")
+cmp <(printf 'ok\n') <(curl --silent --show-error --fail --max-time 3 "http://$address/readyz")
+docker stop --time 15 "$id" >/dev/null
+[[ $(docker inspect --format '{{.State.ExitCode}}' "$id") == 0 ]]
+code=0
+result=$(docker run --rm --read-only -e PORT=invalid-config "$image" 2>&1) || code=$?
+[[ $code == 1 && "$result" == "PORT must be an integer from 1 to 65535" ]]

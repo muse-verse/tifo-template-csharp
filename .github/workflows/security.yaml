@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: MIT-0
+name: Security
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '24 4 * * 2'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: security-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  scan:
+    name: Scan starter and runtime dependencies
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: ./scripts/security repo
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          global-json-file: global.json
+      - name: Audit NuGet dependencies
+        run: |
+          make setup
+          mkdir -p target
+          dotnet list Service.slnx package --vulnerable --include-transitive --no-restore | tee target/nuget-audit.txt
+          ! grep -q "has the following vulnerable packages" target/nuget-audit.txt
+      - name: Scan production image and runtime dependencies
+        if: github.event_name != 'pull_request'
+        run: |
+          make docker-build
+          ./scripts/security image tifo-csharp:local
