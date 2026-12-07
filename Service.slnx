@@ -1,0 +1,9 @@
+<!-- SPDX-License-Identifier: MIT-0 -->
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Service/Service.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Service.Tests/Service.Tests.csproj" />
+  </Folder>
+</Solution>

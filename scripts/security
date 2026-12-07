@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MIT-0
+set -euo pipefail
+trivy=aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+gitleaks=ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+zizmor=ghcr.io/zizmorcore/zizmor:1.33.1@sha256:ecd3ffe6158de1322e05a044ed43749bee12b1dccb7e1a7859bc6ac4b2a1c516
+case ${1:?Use repo, image, or oci} in
+  repo)
+    docker run --rm -v "$PWD:/src:ro" "$gitleaks" dir --redact --max-target-megabytes 5 /src
+    docker run --rm -v "$PWD:/src:ro" "$zizmor" --offline --pedantic /src/.github/workflows
+    ;;
+  image)
+    mkdir -p target/trivy-cache
+    docker save "${2:?Pass the local image}" --output target/image.tar
+    docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/target:/scan:ro" -v "$PWD/target/trivy-cache:/cache" "$trivy" image --cache-dir /cache --no-progress --input /scan/image.tar --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1
+    ;;
+  oci)
+    mkdir -p target/trivy-cache
+    docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/target:/scan:ro" -v "$PWD/target/trivy-cache:/cache" "$trivy" image --cache-dir /cache --no-progress --input /scan/oci --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1
+    ;;
+  *) exit 2 ;;
+esac
