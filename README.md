@@ -2,7 +2,7 @@
 
 # Tifo C# service template
 
-A small ASP.NET Core 10 LTS HTTP service with strict Roslyn analysis, Central Package Management, and the shared Tifo runtime, CI, and container contract. The starter runs without external services. The template is private, so your GitHub credentials need access to it and permission to create the destination repository.
+A small ASP.NET Core 10 LTS HTTP service with strict Roslyn analysis, Central Package Management, and the shared Tifo runtime, CI, and container contract. The starter runs without external services. The template is public. Your GitHub credentials need permission to create the destination repository.
 
 ## Start a service
 
