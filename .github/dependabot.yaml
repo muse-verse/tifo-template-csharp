@@ -22,3 +22,8 @@ updates:
     groups:
       dotnet-images:
         patterns: ['*']
+    # Keep the runtime on its major version (an LTS line). A major update
+    # breaks the pinned toolchain, so it needs a person to make it.
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
