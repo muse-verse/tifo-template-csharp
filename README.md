@@ -7,7 +7,7 @@ A small ASP.NET Core 10 LTS HTTP service with strict Roslyn analysis, Central Pa
 ## Start a service
 
 ```sh
-tifo init --owner YOUR_ORG --name orders-api --template csharp --dir ./orders-api
+tifo app init --owner YOUR_ORG --name orders-api --template csharp --dir ./orders-api
 cd orders-api
 make setup
 make run
